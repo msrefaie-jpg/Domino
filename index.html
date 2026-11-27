@@ -301,6 +301,11 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 @keyframes crownBounce{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}
 @keyframes confettiFall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
 @keyframes notifIn{from{transform:translateX(-50%) translateY(-12px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+/* Wide / unfolded screens (foldable open, tablet): center the app column instead of stretching edge-to-edge */
+@media (min-width:600px){
+  .screen{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:540px}
+  #splash::after{inset:16px}
+}
 </style>
 </head>
 <body>
