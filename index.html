@@ -126,7 +126,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .btn-start:active{transform:scale(.97)}
 
 /* ══ GAME ══ */
-#game{z-index:1}
+#game{z-index:1;--sp:50%}
 .game-top{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;grid-row:1}
 .game-bottom{flex:0 0 auto;display:flex;flex-direction:column;grid-row:3}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:11px 16px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
@@ -327,12 +327,21 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
    split the game 50/50 — scoreboard on top, scoring controls on the bottom. */
 #game.flex-split.active{
   display:grid;
-  grid-template-rows:calc(50% - 18px) 36px 1fr;
+  grid-template-rows:calc(var(--sp) - 18px) 36px 1fr;
   transform:none;left:0;right:0;max-width:none;
 }
 #game.flex-split .game-top{overflow:hidden}
 #game.flex-split .game-bottom{justify-content:flex-start;overflow:hidden}
 .theme-ico.on-split{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* draggable divider to match the device's physical crease */
+.split-handle{display:none}
+#game.flex-split.active .split-handle{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  position:absolute;left:0;right:0;top:calc(var(--sp) - 18px);height:36px;z-index:60;
+  cursor:ns-resize;touch-action:none;
+}
+.split-handle .bar{width:72px;height:6px;border-radius:3px;background:var(--gold);box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.split-handle .ar{color:var(--gold);font-size:.7rem;line-height:1;opacity:.85}
 </style>
 </head>
 <body>
@@ -403,6 +412,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
   </div>
   <div class="actions" id="actBar"></div>
   </div>
+  <div class="split-handle" id="splitHandle" title="اسحب لمطابقة ثنية جهازك"><span class="ar">▲</span><div class="bar"></div><span class="ar">▼</span></div>
 </div>
 
 <!-- ══ RESULTS ══ -->
@@ -572,16 +582,35 @@ function applyTheme(key){
 }
 function toggleTheme(){ applyTheme(currentTheme==='dark' ? 'light' : 'dark'); }
 function applyFlexSplitPref(){
-  let on=false; try{ on=localStorage.getItem('domino_flexsplit')==='1'; }catch(e){}
+  let on=false, sp=50;
+  try{ on=localStorage.getItem('domino_flexsplit')==='1'; }catch(e){}
+  try{ const v=parseFloat(localStorage.getItem('domino_splitpos')); if(!isNaN(v)) sp=v; }catch(e){}
+  setSplitPos(sp, false);
   const g=document.getElementById('game'); if(g) g.classList.toggle('flex-split', on);
   const btn=document.getElementById('splitIco'); if(btn) btn.classList.toggle('on-split', on);
+}
+function setSplitPos(pct, save){
+  pct=Math.max(22,Math.min(74,pct));
+  const g=document.getElementById('game'); if(g) g.style.setProperty('--sp', pct.toFixed(1)+'%');
+  if(save!==false){ try{ localStorage.setItem('domino_splitpos', pct.toFixed(1)); }catch(e){} }
+}
+function initSplitHandle(){
+  const h=document.getElementById('splitHandle'), g=document.getElementById('game');
+  if(!h||!g) return;
+  let dragging=false;
+  const move=(e)=>{ if(!dragging) return; const y=(e.touches?e.touches[0].clientY:e.clientY);
+    const r=g.getBoundingClientRect(); setSplitPos((y-r.top)/r.height*100); e.preventDefault(); };
+  h.addEventListener('pointerdown',(e)=>{ dragging=true; try{h.setPointerCapture(e.pointerId);}catch(_){ } move(e); });
+  h.addEventListener('pointermove',move);
+  h.addEventListener('pointerup',()=>{ dragging=false; });
+  h.addEventListener('pointercancel',()=>{ dragging=false; });
 }
 function toggleFlexSplit(){
   const g=document.getElementById('game');
   const on=g.classList.toggle('flex-split');
   try{ localStorage.setItem('domino_flexsplit', on?'1':'0'); }catch(e){}
   const btn=document.getElementById('splitIco'); if(btn) btn.classList.toggle('on-split', on);
-  notif(on?'🔀 نمط نصف الطي: السكور أعلى · التسجيل أسفل':'↩️ رجع للعرض الكامل','i');
+  notif(on?'🔀 اسحب الخط الذهبي ليطابق ثنية جهازك':'↩️ رجع للعرض الكامل','i');
 }
 function updateThemeLabels(){
   const link=document.getElementById('themeLink');
@@ -638,6 +667,7 @@ let _jokeTO=null;
   if(_resumed) showResumeNote();
   startJokeRotation();
   applyFlexSplitPref();
+  initSplitHandle();
   initSplash();
 })();
 
