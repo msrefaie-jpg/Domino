@@ -127,6 +127,8 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 
 /* ══ GAME ══ */
 #game{z-index:1}
+.game-top{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.game-bottom{flex:0 0 auto;display:flex;flex-direction:column}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:11px 16px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
 .round-pill{background:var(--primary);border:none;color:#fff;padding:5px 14px;border-radius:9px;font-size:.78rem;font-weight:800}
 .hdr-mid{font-size:.82rem;font-weight:900;text-align:center;color:var(--primary);line-height:1.2;flex:1;padding:0 6px}
@@ -306,6 +308,21 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
   .screen{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:540px}
   #splash::after{inset:16px}
 }
+/* Half-folded (flex posture, horizontal hinge splits the viewport top/bottom):
+   score board sits in the top segment, scoring controls in the bottom segment,
+   with the hinge gap left empty so nothing breaks across the crease. */
+@media (vertical-viewport-segments:2){
+  #game.active{
+    display:grid;
+    grid-template-rows:
+      calc(env(viewport-segment-0-bottom) - var(--sat))                       /* top segment: scoreboard */
+      calc(env(viewport-segment-1-top) - env(viewport-segment-0-bottom))      /* hinge gap (empty) */
+      1fr;                                                                     /* bottom segment: controls */
+    transform:none;left:0;right:0;max-width:none;                             /* override wide-centering if both match */
+  }
+  .game-top{overflow:hidden;grid-row:1}
+  .game-bottom{justify-content:flex-start;overflow:hidden;grid-row:3}
+}
 </style>
 </head>
 <body>
@@ -352,6 +369,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 
 <!-- ══ GAME ══ -->
 <div class="screen" id="game">
+  <div class="game-top">
   <div class="hdr">
     <span class="round-pill" id="roundPill">جولة 1</span>
     <div class="hdr-mid">اللعب الصح مع الناس الغلط</div>
@@ -362,6 +380,8 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
   </div>
 
   <div class="felt"><div class="felt-cap" id="feltCap"></div><div class="cards" id="cardsGrid"></div></div>
+  </div>
+  <div class="game-bottom">
   <div class="leader-strip"><span class="ls-crown">👑</span><div class="ls-mid"><div class="ls-lbl">المتصدّر · الكنج</div><div class="leader-name" id="leaderName">—</div></div><div class="leader-pts" id="leaderPts"></div></div>
   <div class="mode-strip" id="modeStrip">
     <div>
@@ -371,6 +391,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
     <button class="mode-toggle" onclick="openEndModal()">الجولة التالية ←</button>
   </div>
   <div class="actions" id="actBar"></div>
+  </div>
 </div>
 
 <!-- ══ RESULTS ══ -->
