@@ -316,11 +316,12 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .theme-ico.on-split{background:var(--primary);color:#fff;border-color:var(--primary)}
 /* half-fold mode always uses the full width (no tablet centering) */
 #game.flex-split{left:0!important;right:0!important;transform:none!important;max-width:none!important}
-/* scoring-split active: game occupies the top 50% (controls hidden), sheet the bottom 50% */
-html.scoring-split #game{bottom:50% !important}
+/* scoring-split active: game occupies the top half, sheet the bottom half, with a
+   small empty band left on the crease so nothing sits on the fold */
+html.scoring-split #game{bottom:calc(50% + 24px) !important}
 html.scoring-split #game .game-bottom{display:none}
-html.scoring-split #mAdd{top:50%;align-items:stretch}
-html.scoring-split #mAdd .mbox{max-height:none;height:100%;max-width:none;border-radius:22px 22px 0 0;padding-top:26px;display:flex;flex-direction:column}
+html.scoring-split #mAdd{top:calc(50% + 24px);align-items:stretch}
+html.scoring-split #mAdd .mbox{max-height:none;height:100%;max-width:none;border-radius:22px 22px 0 0;padding-top:16px;display:flex;flex-direction:column}
 html.scoring-split #mAdd #scoreBoard{display:none!important}   /* board already visible in the top half */
 html.scoring-split #mAdd #addPlayerSection{flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:10px}
 html.scoring-split #mAdd #addQbtns{flex:1;grid-auto-rows:1fr;margin-bottom:0}
