@@ -289,6 +289,10 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 .blinking{animation:blink .7s infinite}
 
+/* history: in-progress round row */
+.hist-table tr.live-row td{background:color-mix(in srgb,var(--gold) 13%,var(--s1));border-top:1.5px dashed color-mix(in srgb,var(--gold) 55%,transparent)}
+.live-tag{display:block;font-size:.56rem;font-weight:800;color:var(--gold);line-height:1.2}
+.cell-live-es{display:block;font-size:.72rem;font-weight:700;color:var(--text);direction:ltr;unicode-bidi:isolate}
 /* ══ THEME PICKER ══ */
 .tp-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .tp-card{text-align:right;background:var(--s2);border:2px solid var(--border);border-radius:16px;padding:12px 14px;cursor:pointer;font-family:var(--font);transition:border-color .2s,transform .1s;position:relative;overflow:hidden}
@@ -1579,8 +1583,11 @@ function openRanking(){
 // ═══════════════════════════
 function openHistory(){
   const body = document.getElementById('histBody');
-  if(!history.length){
-    body.innerHTML='<p style="text-align:center;color:#444;padding:28px">لا توجد جولات مكتملة بعد</p>';
+  const inGame = document.getElementById('game').classList.contains('active');
+  const hasLive = players.some(p=>p.roundEntries && p.roundEntries.length);
+  const showLive = inGame || hasLive;
+  if(!history.length && !showLive){
+    body.innerHTML='<p style="text-align:center;color:var(--muted);padding:28px">لا توجد جولات بعد</p>';
     openM('mHist'); return;
   }
 
@@ -1609,9 +1616,21 @@ function openHistory(){
     </tr>`;
   }).join('');
 
+  // live (in-progress) round: every entry + its sum, so a doubtful entry can be reviewed
+  if(showLive){
+    const liveCells = players.map(p=>{
+      const es = p.roundEntries||[];
+      if(!es.length) return `<td><span class="cell-empty">—</span></td>`;
+      const sum = es.reduce((x,y)=>x+y,0);
+      if(es.length===1) return `<td><span class="cell-add">+${sum}</span></td>`;
+      return `<td><span class="cell-live-es">${es.join('+')}</span><span class="cell-add">= ${sum}</span></td>`;
+    }).join('');
+    tbody += `<tr class="live-row"><td class="name-cell">ج${round}<span class="live-tag">جارية</span></td>${liveCells}</tr>`;
+  }
+
   // totals row (final scores)
   const totalsRow = `<tr style="border-top:2px solid var(--border)">
-    <td class="name-cell" style="color:var(--gold)">المجموع</td>
+    <td class="name-cell" style="color:var(--gold)">${showLive?'الإجمالي الحالي':'المجموع'}</td>
     ${players.map(p=>`<td style="font-weight:900;color:${p.color};font-size:.92rem">${p.score}</td>`).join('')}
   </tr>`;
 
