@@ -32,31 +32,30 @@ svg{display:block}
 .felt{margin:8px 10px;padding:12px 10px;border-radius:20px;border:5px solid var(--wood);
   background:radial-gradient(ellipse at 50% 36%,var(--felt1),var(--felt2));box-shadow:inset 0 2px 20px rgba(0,0,0,.4);
   flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
-.cap{text-align:center;color:#E9CF86;font-size:.76rem;font-weight:700;margin-bottom:8px;min-height:18px}
-.cards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:9px;flex:1;min-height:0}
-.pcard{background:var(--s1);border:1.5px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;
-  position:relative;box-shadow:0 7px 14px -6px rgba(0,0,0,.4);transition:transform .16s,outline-color .3s,border-color .2s;cursor:pointer;overflow:visible}
+.cap{text-align:center;color:#E9CF86;font-size:.74rem;font-weight:700;margin-bottom:6px;min-height:16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:7px;flex:1;min-height:0}
+.pcard{background:var(--s1);border:1.5px solid var(--border);border-radius:14px;padding:8px 11px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;box-shadow:0 7px 14px -6px rgba(0,0,0,.4);transition:transform .16s,outline-color .3s,border-color .2s;cursor:pointer;overflow:hidden}
 .pcard:active{transform:scale(.97)}
-.pcard.sel{border-color:var(--gold);border-width:2.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent),0 7px 14px -6px rgba(0,0,0,.4)}
+.pcard.sel{border-color:var(--selc,var(--gold));border-width:2.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--selc,var(--gold)) 22%,transparent),0 7px 14px -6px rgba(0,0,0,.4)}
 .pcard.king{outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent),0 0 24px 2px color-mix(in srgb,var(--gold) 40%,transparent)}
-.ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;margin-bottom:5px;border-bottom:2px solid var(--s2)}
-.pname{font-weight:800;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:4px;margin-bottom:2px;border-bottom:2px solid var(--s2)}
+.pname{font-weight:800;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
 .crown{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:var(--gold);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:crownB 1s ease infinite;z-index:4}
 .crown svg{width:30px;height:30px;stroke:var(--gold);fill:color-mix(in srgb,var(--gold) 22%,transparent);stroke-width:1.8;stroke-linejoin:round}
 @keyframes crownB{0%,100%{transform:translateX(-50%) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) translateY(-5px) rotate(4deg)}}
-.pscore{font-size:2.4rem;font-weight:900;line-height:1;text-align:center;color:var(--text);margin-top:2px}
+.pscore{font-size:2.05rem;font-weight:900;line-height:1;text-align:center;color:var(--text)}
 .pscore.bump{animation:bump .4s cubic-bezier(.34,1.6,.5,1)}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.26)}100%{transform:scale(1)}}
-.rlbl{font-size:.66rem;text-align:center;color:var(--muted);margin-top:3px}
-.chips{text-align:center;margin-top:3px;min-height:18px;line-height:1.8}
+.chips{text-align:center;min-height:16px;line-height:1.7}
 .chip{display:inline-block;padding:1px 7px;margin:2px 2px 0;border-radius:9px;font-size:.66rem;font-weight:800;
   border:1.3px solid color-mix(in srgb,var(--gold) 55%,transparent);color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent);animation:chipIn .3s cubic-bezier(.34,1.5,.5,1)}
 .chip .x{color:var(--danger);margin-left:3px;font-weight:900}
 @keyframes chipIn{0%{transform:scale(0) translateY(6px);opacity:0}100%{transform:scale(1);opacity:1}}
-.prog{height:5px;background:var(--s2);border-radius:4px;margin-top:auto;overflow:hidden}
-.prog i{display:block;height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
-.ptgt{font-size:.62rem;color:var(--muted);text-align:center;margin-top:5px;font-weight:600}
+.prog{height:4px;background:var(--s2);border-radius:3px;margin-top:3px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.ptgt{font-size:.58rem;color:var(--muted);text-align:center;margin-top:3px;font-weight:600}
 .fx-pop{position:absolute;font-weight:900;font-size:1.5rem;pointer-events:none;z-index:50;text-shadow:0 2px 8px rgba(0,0,0,.25);animation:floatUp 1s ease-out forwards}
 @keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{transform:translateY(-54px) scale(1);opacity:0}}
 /* leader */
@@ -111,7 +110,6 @@ svg{display:block}
     <div class="lp" id="lp"></div>
   </div>
   <div class="railwrap">
-    <div class="rtag" id="rtag">اختر لاعبًا ليُسجّل له من السكة ↓</div>
     <div class="rail" id="rail"></div>
   </div>
   <div class="actbar">
@@ -120,7 +118,6 @@ svg{display:block}
     <button class="abtn"><span id="icHist"></span><small>السجل</small></button>
     <button class="next" onclick="nextRound()"><span id="icNext"></span>الجولة التالية</button>
   </div>
-  <div class="banner">نموذج الخيار B — ليس التطبيق النهائي</div>
 </div>
 <div id="confetti"></div>
 <div id="toast"></div>
@@ -181,18 +178,15 @@ function render(){
     const chips=p.roundEntries.length
       ? p.roundEntries.map((v,idx)=>`<span class="chip" onclick="event.stopPropagation();delEntry(${p.id},${idx})">+${v}<span class="x">✕</span></span>`).join('')
       : '<span class="chip" style="border-style:dashed;opacity:.5;color:var(--muted)">—</span>';
-    return `<div class="${cls.join(' ')}" data-id="${p.id}" onclick="selectCard(${p.id})">${crown}
+    return `<div class="${cls.join(' ')}" data-id="${p.id}" style="--selc:${p.color}" onclick="selectCard(${p.id})">${crown}
       <div class="ptop"><span class="pname" style="color:${p.color}">${p.name}</span><span class="pdot" style="background:${p.color}"></span></div>
       <div class="pscore" id="sc${p.id}">${p.score}</div>
-      <div class="rlbl">${p.roundEntries.length?('+'+p.roundEntries.reduce((a,b)=>a+b,0)+' هذه الجولة'):'— هذه الجولة'}</div>
       <div class="chips">${chips}</div>
-      <div class="prog"><i style="width:${pct}%;background:${p.color}"></i></div>
-      <div class="ptgt">${tgt}</div></div>`;
+      <div><div class="prog"><i style="width:${pct}%;background:${p.color}"></i></div><div class="ptgt">${tgt}</div></div></div>`;
   }).join('');
-  const rtag=document.getElementById('rtag'), rail=document.getElementById('rail');
-  if(selId!==null) rtag.innerHTML=`✍️ تُسجّل لـ: <span style="color:${players[selId].color}">${players[selId].name}</span> &nbsp;<span class="cx" onclick="selId=null;render()">إلغاء</span>`;
-  else rtag.innerHTML='اختر لاعبًا ليُسجّل له من السكة ↓';
-  rail.innerHTML=[1,2,3,4,5,6].map(n=>`<button class="rbtn" ${selId===null?'disabled':''} onclick="addPoints(${selId},${n},this)">${n}</button>`).join('');
+  const rail=document.getElementById('rail');
+  const rc = selId!==null ? players[selId].color : '';
+  rail.innerHTML=[1,2,3,4,5,6].map(n=>`<button class="rbtn" style="${rc?('background:'+rc):''}" ${selId===null?'disabled':''} onclick="addPoints(${selId},${n},this)">${n}</button>`).join('');
   updateLeader();
   document.getElementById('undoBtn').disabled=undoStack.length===0;
   document.getElementById('roundPill').textContent='جولة '+round;
