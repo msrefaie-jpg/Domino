@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>نموذج A — دومينو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F3EFE7;--s1:#FBF8F2;--s2:#EFE9DD;--border:#E0D7C6;--text:#2B2A26;--muted:#6B6355;
+  --primary:#0F5132;--gold:#B4791F;--danger:#B23A3A;--felt1:#1A7A4A;--felt2:#0F5132;--wood:#7B5E3B;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --font:'Cairo',sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#17130C;--s1:#221C12;--s2:#2C2416;--border:#3A3122;--text:#F3EFE7;--muted:#A89A82;
+  --primary:#39B36F;--gold:#E0A93B;--danger:#E07070;--felt1:#1A7A4A;--felt2:#0C3D26;--wood:#5C4630;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--font);color:var(--text);direction:rtl;position:fixed;inset:0;font-variant-numeric:tabular-nums}
+button{font-family:var(--font);cursor:pointer}
+#game{position:absolute;top:var(--sat);right:0;bottom:var(--sab);left:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+/* header */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 14px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
+.pill{background:var(--primary);color:#fff;font-size:.78rem;font-weight:800;padding:5px 13px;border-radius:9px}
+.htitle{font-size:.82rem;font-weight:900;color:var(--primary);text-align:center;flex:1;padding:0 6px;line-height:1.2}
+.hleft{display:flex;gap:7px}
+.ico{width:36px;height:36px;border-radius:10px;background:var(--s1);border:1.5px solid var(--border);color:var(--text);font-size:1.05rem;display:flex;align-items:center;justify-content:center}
+.ico:active{transform:scale(.9)}
+.ico.red{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 42%,transparent)}
+/* felt */
+.felt{margin:9px 10px 7px;padding:13px 11px;border-radius:22px;border:5px solid var(--wood);
+  background:radial-gradient(ellipse at 50% 36%,var(--felt1),var(--felt2));box-shadow:inset 0 2px 20px rgba(0,0,0,.4);
+  flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.cap{text-align:center;color:#E9CF86;font-size:.76rem;font-weight:700;margin-bottom:9px;min-height:18px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1;min-height:0;align-content:stretch}
+/* card */
+.pcard{background:var(--s1);border:1.5px solid var(--border);border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;
+  position:relative;overflow:visible;box-shadow:0 8px 16px -6px rgba(0,0,0,.4);transition:transform .18s,box-shadow .18s,opacity .25s,outline-color .3s;cursor:pointer}
+.pcard:active{transform:scale(.97)}
+.pcard.dim{opacity:.4;transform:scale(.97)}
+.pcard.king{outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent),0 0 26px 2px color-mix(in srgb,var(--gold) 40%,transparent)}
+.pcard.active{grid-column:1 / -1;order:-1;background:var(--s1);border-color:var(--gold);border-width:2px;cursor:default;z-index:3}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;margin-bottom:5px;border-bottom:2px solid var(--s2)}
+.pname{font-weight:800;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.crown{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:1.4rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:crownB 1s ease infinite}
+@keyframes crownB{0%,100%{transform:translateX(-50%) translateY(0) rotate(-5deg)}50%{transform:translateX(-50%) translateY(-6px) rotate(5deg)}}
+.pscore{font-size:2.3rem;font-weight:900;line-height:1;text-align:center;color:var(--text)}
+.pscore.bump{animation:bump .4s cubic-bezier(.34,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.rlbl{font-size:.64rem;text-align:center;color:var(--muted);margin-top:3px}
+.chips{text-align:center;margin-top:3px;min-height:18px;line-height:1.7}
+.chip{display:inline-block;padding:1px 7px;margin:2px 2px 0;border-radius:9px;font-size:.66rem;font-weight:800;
+  border:1.3px solid color-mix(in srgb,var(--gold) 55%,transparent);color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent);animation:chipIn .3s cubic-bezier(.34,1.5,.5,1)}
+.chip .x{color:var(--danger);margin-right:3px;font-weight:900}
+@keyframes chipIn{0%{transform:scale(0) translateY(6px);opacity:0}100%{transform:scale(1);opacity:1}}
+.prog{height:5px;background:var(--s2);border-radius:4px;margin-top:7px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.ptgt{font-size:.6rem;color:var(--muted);text-align:center;margin-top:4px;font-weight:600}
+/* active scoring row */
+.ask{text-align:center;font-size:.8rem;color:var(--muted);font-weight:700;margin:2px 0 7px}
+.ask b{color:var(--text)}
+.numrow{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.num{padding:15px 0;border-radius:12px;background:color-mix(in srgb,var(--primary) 11%,transparent);
+  border:1.5px solid color-mix(in srgb,var(--primary) 40%,transparent);color:var(--primary);font-weight:900;font-size:1.25rem;position:relative;overflow:hidden}
+.num:active{transform:scale(.9)}
+.num .rip{position:absolute;width:90px;height:90px;border-radius:50%;background:color-mix(in srgb,var(--primary) 30%,transparent);left:50%;top:50%;transform:translate(-50%,-50%) scale(0);animation:rip .5s ease-out}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+.done{width:100%;margin-top:8px;padding:9px;border-radius:11px;background:var(--s2);border:1.5px solid var(--border);color:var(--muted);font-weight:800;font-size:.84rem}
+/* float +N */
+.fx-pop{position:absolute;font-weight:900;font-size:1.5rem;color:var(--primary);pointer-events:none;z-index:50;text-shadow:0 2px 8px rgba(0,0,0,.25);animation:floatUp 1s ease-out forwards}
+@keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{transform:translateY(-54px) scale(1);opacity:0}}
+/* leader strip */
+.lead{display:flex;align-items:center;gap:11px;margin:0 10px 7px;padding:9px 14px;background:var(--s1);border:1.5px solid var(--border);border-radius:14px;flex-shrink:0;transition:background .3s}
+.lead.king{background:color-mix(in srgb,var(--gold) 12%,var(--s1));border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.lc{font-size:1.3rem}
+.lmid{flex:1;min-width:0}
+.ll{font-size:.62rem;color:var(--muted);font-weight:700}
+.ln{font-weight:800;font-size:.95rem}
+.lp{font-size:1.35rem;font-weight:900}
+/* bottom */
+.bottom{display:flex;gap:8px;padding:0 10px calc(var(--sab) + 10px);flex-shrink:0}
+.bbtn{flex:1;padding:12px;border-radius:13px;border:1.5px solid var(--border);background:var(--s1);color:var(--text);font-weight:800;font-size:.84rem}
+.bbtn:disabled{opacity:.4}
+.bbtn.main{background:var(--primary);color:#fff;border:none;flex:1.6;box-shadow:0 8px 16px -8px color-mix(in srgb,var(--primary) 55%,transparent)}
+.bbtn:active{transform:scale(.97)}
+/* confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.cfp{position:absolute;width:10px;height:10px;border-radius:2px;top:-12px;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+/* toast */
+#toast{position:fixed;top:calc(var(--sat) + 10px);left:50%;transform:translateX(-50%);background:var(--s1);border:1.5px solid var(--primary);color:var(--primary);
+  padding:9px 18px;border-radius:20px;font-size:.8rem;font-weight:800;z-index:300;box-shadow:0 6px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+.banner{text-align:center;font-size:.7rem;color:var(--muted);padding:4px;background:var(--s1);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div id="game">
+  <div class="hdr">
+    <span class="pill" id="roundPill">جولة 1</span>
+    <div class="htitle">اللعب الصح مع الناس الغلط</div>
+    <div class="hleft">
+      <button class="ico" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="ico red" onclick="fullReset()" title="إعادة">⟲</button>
+    </div>
+  </div>
+  <div class="felt">
+    <div class="cap" id="cap">🎯 يلا يا شوية ناشئين</div>
+    <div class="cards" id="cards"></div>
+  </div>
+  <div class="lead" id="lead">
+    <span class="lc" id="lc">⏳</span>
+    <div class="lmid"><div class="ll" id="ll">المتصدّر</div><div class="ln" id="ln">—</div></div>
+    <div class="lp" id="lp"></div>
+  </div>
+  <div class="bottom">
+    <button class="bbtn" id="undoBtn" onclick="undoLast()" disabled>↩︎ تراجع</button>
+    <button class="bbtn main" onclick="nextRound()">⏭️ الجولة التالية</button>
+  </div>
+  <div class="banner">نموذج تجريبي (A + اللمسات الحيوية + إصلاح الكنج) — ليس التطبيق النهائي</div>
+</div>
+<div id="confetti"></div>
+<div id="toast"></div>
+
+<script>
+const TARGET=51;
+const PLAYERS=[
+  {name:'الخبير',  color:'#0F5132'},
+  {name:'الدكتور', color:'#B4791F'},
+  {name:'العالمي', color:'#A63D40'},
+  {name:'الباشا',  color:'#2C6E8F'},
+];
+let players=PLAYERS.map((p,i)=>({id:i,name:p.name,color:p.color,score:0,roundEntries:[]}));
+let round=1, activeId=null, undoStack=[], celebrated=false;
+const CAPS=['🎯 يلا يا شوية ناشئين','🎯 الديرتي فن مش عن عن','🎯 بيلعب ورا ناشيء','🎯 يازيرو بطولات','🎯 تفتكر اني هسيبك'];
+
+function pc(i){return players[i].color;}
+function totalTop(){ return Math.max(...players.map(p=>p.score)); }
+function leaders(){ const m=totalTop(); return players.filter(p=>p.score===m); }
+
+// ---- King / leader logic (FIXED) ----
+function updateLeader(){
+  const started = players.some(p=>p.score>0);
+  const lds=leaders(), top=totalTop();
+  const lead=document.getElementById('lead');
+  const winners=players.filter(p=>p.score>=TARGET);
+  if(!started){
+    lead.classList.remove('king');
+    document.getElementById('lc').textContent='⏳';
+    document.getElementById('ll').textContent='لسه بدري';
+    document.getElementById('ln').textContent='ما في كنج بعد';
+    document.getElementById('lp').textContent='';
+  } else if(winners.length){
+    // someone reached the target → KING (final)
+    lead.classList.add('king');
+    document.getElementById('lc').textContent='👑';
+    if(lds.length>1){
+      document.getElementById('ll').textContent='تعادل في الصدارة · كنج مشترك';
+      document.getElementById('ln').textContent=lds.map(p=>p.name).join(' و ');
+    } else {
+      document.getElementById('ll').textContent='الكنج ؛ امسكوا الرهوان';
+      document.getElementById('ln').textContent=lds[0].name;
+      document.getElementById('ln').style.color=lds[0].color;
+    }
+    document.getElementById('lp').textContent=top;
+    document.getElementById('lp').style.color=lds[0]?lds[0].color:'';
+  } else {
+    // in-progress leader = المتصدّر (temporary, NOT الكنج)
+    lead.classList.remove('king');
+    if(lds.length>1){
+      document.getElementById('lc').textContent='🤝';
+      document.getElementById('ll').textContent='تعادل في الصدارة';
+      document.getElementById('ln').textContent=lds.map(p=>p.name).join(' و ');
+      document.getElementById('ln').style.color='var(--text)';
+      document.getElementById('lp').textContent=top;
+      document.getElementById('lp').style.color='var(--text)';
+    } else {
+      document.getElementById('lc').textContent='⭐';
+      document.getElementById('ll').textContent='المتصدّر (مؤقت)';
+      document.getElementById('ln').textContent=lds[0].name;
+      document.getElementById('ln').style.color=lds[0].color;
+      document.getElementById('lp').textContent=top;
+      document.getElementById('lp').style.color=lds[0].color;
+    }
+  }
+}
+
+function render(){
+  const g=document.getElementById('cards');
+  const started=players.some(p=>p.score>0);
+  const winners=players.filter(p=>p.score>=TARGET);
+  const lds=leaders();
+  g.innerHTML=players.map(p=>{
+    const isActive=p.id===activeId;
+    const isKing = started && winners.length && lds.includes(p) ; // final king highlight
+    const isLead = started && !winners.length && lds.length===1 && lds[0].id===p.id;
+    const cls=['pcard'];
+    if(isActive) cls.push('active');
+    else if(activeId!==null) cls.push('dim');
+    if(isKing) cls.push('king');
+    const crown = isKing ? '<div class="crown">👑</div>' : '';
+    const pct=Math.min(100,Math.round(p.score/TARGET*100));
+    const remain=Math.max(0,TARGET-p.score);
+    const chips=p.roundEntries.length
+      ? p.roundEntries.map((v,idx)=>`<span class="chip" onclick="event.stopPropagation();delEntry(${p.id},${idx})"><span class="x">✕</span>+${v}</span>`).join('')
+      : '<span class="chip" style="border-style:dashed;opacity:.5;color:var(--muted)">—</span>';
+    if(isActive){
+      return `<div class="${cls.join(' ')}" data-id="${p.id}">
+        ${crown}
+        <div class="ptop"><span class="pname" style="color:${p.color}">${p.name}</span><span class="pdot" style="background:${p.color}"></span></div>
+        <div class="ask">+ كم لـ <b style="color:${p.color}">${p.name}</b>؟ <span style="color:${p.color};font-weight:900">(${p.score})</span></div>
+        <div class="numrow">${[1,2,3,4,5,6].map(n=>`<button class="num" onclick="event.stopPropagation();addPoints(${p.id},${n},this)">${n}</button>`).join('')}</div>
+        <div class="chips">${chips}</div>
+        <button class="done" onclick="event.stopPropagation();activeId=null;render()">تم ✅</button>
+      </div>`;
+    }
+    return `<div class="${cls.join(' ')}" data-id="${p.id}" onclick="openCard(${p.id})">
+      ${crown}
+      <div class="ptop"><span class="pname" style="color:${p.color}">${p.name}</span><span class="pdot" style="background:${p.color}"></span></div>
+      <div class="pscore" id="sc${p.id}">${p.score}</div>
+      <div class="rlbl">${p.roundEntries.length?('+'+p.roundEntries.reduce((a,b)=>a+b,0)+' هذه الجولة'):'— هذه الجولة'}</div>
+      <div class="chips">${chips}</div>
+      <div class="prog"><i style="width:${pct}%;background:${p.color}"></i></div>
+      <div class="ptgt">${remain>0?('باقي '+remain+' للكنج 👑'):'بلغ الحد! 👑'}</div>
+    </div>`;
+  }).join('');
+  updateLeader();
+  document.getElementById('undoBtn').disabled = undoStack.length===0;
+  document.getElementById('roundPill').textContent='جولة '+round;
+}
+
+function openCard(id){ activeId=id; render(); }
+
+function addPoints(id,n,btn){
+  const p=players[id];
+  p.score+=n; p.roundEntries.push(n);
+  undoStack.push({id});
+  // ripple
+  if(btn){const r=document.createElement('span');r.className='rip';btn.appendChild(r);setTimeout(()=>r.remove(),500);}
+  // haptic
+  try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
+  render();
+  // bump + float pop on the (now re-rendered) active card score? active card has no big score; pop near numrow
+  floatPop(id,n);
+  if(p.score>=TARGET) king(id);
+}
+function floatPop(id,n){
+  const card=document.querySelector(`.pcard[data-id="${id}"]`);
+  if(!card) return;
+  const el=document.createElement('div');el.className='fx-pop';el.textContent='+'+n+' ▲';
+  el.style.color=players[id].color; el.style.left='50%'; el.style.top='40%'; el.style.transform='translateX(-50%)';
+  card.appendChild(el); setTimeout(()=>el.remove(),1000);
+}
+function delEntry(id,idx){
+  const p=players[id];
+  const v=p.roundEntries[idx];
+  p.roundEntries.splice(idx,1); p.score-=v;
+  toast('تراجع: '+p.name+' −'+v);
+  render();
+}
+function undoLast(){
+  const last=undoStack.pop(); if(!last) return;
+  const p=players[last.id];
+  const v=p.roundEntries.pop()||0; p.score-=v;
+  toast('تراجع: '+p.name+' −'+v);
+  render();
+}
+function nextRound(){
+  players.forEach(p=>p.roundEntries=[]);
+  round++; activeId=null; undoStack=[]; celebrated=false;
+  document.getElementById('cap').textContent=CAPS[round%CAPS.length];
+  render();
+  toast('بدأت الجولة '+round);
+}
+function king(id){
+  if(celebrated) return; celebrated=true;
+  confetti();
+  try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}
+  const lds=leaders();
+  toast(lds.length>1?('تعادل في الصدارة! 👑'):(players[id].name+' كنج! 👑'));
+}
+function confetti(){
+  const box=document.getElementById('confetti');
+  const cols=['#E9B949','#1A7A4A','#A63D40','#2C6E8F','#FBF8F2','#E07070','#B4791F'];
+  for(let i=0;i<70;i++){
+    const d=document.createElement('div');d.className='cfp';
+    d.style.background=cols[i%cols.length];
+    d.style.left=Math.random()*100+'%';
+    d.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    d.style.animationDelay=(Math.random()*.3)+'s';
+    box.appendChild(d); setTimeout(()=>d.remove(),3200);
+  }
+}
+let _tt=null;
+function toast(m){
+  const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),1600);
+}
+function toggleTheme(){
+  const d=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('themeBtn').textContent=d?'🌙':'☀️';
+}
+function fullReset(){
+  players.forEach(p=>{p.score=0;p.roundEntries=[];});
+  round=1; activeId=null; undoStack=[]; celebrated=false;
+  document.getElementById('cap').textContent=CAPS[0];
+  render();
+}
+// collapse active when tapping the felt background
+document.querySelector('.felt').addEventListener('click',e=>{ if(e.target.classList.contains('felt')||e.target.classList.contains('cap')){activeId=null;render();} });
+render();
+</script>
+</body>
+</html>
