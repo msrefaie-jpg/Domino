@@ -2,7 +2,7 @@
   "name": "domino-native",
   "version": "1.0.0",
   "private": true,
-  "description": "تغليف تطبيق الدومينو كتطبيق iOS أصلي عبر Capacitor (نسخة مضمّنة تعمل بلا إنترنت)",
+  "description": "تغليف تطبيق الدومينو كتطبيق iOS أصلي عبر Capacitor (يفتح الموقع المنشور)",
   "scripts": {
     "copy-web": "node scripts/copy-web.js",
     "sync": "npm run copy-web && cap sync ios",

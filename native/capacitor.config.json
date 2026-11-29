@@ -2,6 +2,12 @@
   "appId": "com.msrefaie.domino",
   "appName": "دومينو",
   "webDir": "www",
+  "server": {
+    "url": "https://msrefaie-jpg.github.io/Domino/index.html",
+    "allowNavigation": [
+      "msrefaie-jpg.github.io"
+    ]
+  },
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#0F5132",
