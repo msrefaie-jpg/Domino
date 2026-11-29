@@ -1,0 +1,15 @@
+{
+  "appId": "com.msrefaie.domino",
+  "appName": "دومينو",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0F5132",
+    "scheme": "Domino"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true
+    }
+  }
+}
