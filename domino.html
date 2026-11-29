@@ -225,7 +225,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 /* GRID (not flex) so the wide "الجولة التالية" button and the icon group sit
    in separate tracks that can never overlap, whatever the font width.
    RTL: track 1 (auto) = icons on the right, track 2 (1fr) = next on the left. */
-.actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:4px 14px 8px;flex-shrink:0}
+.actions{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;padding:4px 14px 8px;flex-shrink:0}
 .abt{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:8px 6px;background:var(--s1);border:1.5px solid var(--border);border-radius:11px;cursor:pointer;min-width:0;color:var(--text)}
 .abt:active{transform:scale(.94)}
 .abt:disabled{opacity:.4;pointer-events:none}
@@ -270,11 +270,15 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .actions{align-items:stretch}
 .actions>.act-icons{grid-column:1}
 .actions>.act-next{grid-column:2}
-.act-icons{display:flex;gap:7px;flex:0 0 auto}
+.act-icons{display:flex;gap:7px;justify-content:space-between;width:100%}
 .act-icons .abt{flex:0 0 44px;flex-direction:column;gap:3px;padding:7px 3px}
 .act-icons .abt .abt-lbl{font-size:.58rem}
-.act-next{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:.86rem;cursor:pointer;font-family:var(--font);min-width:0;white-space:nowrap;overflow:hidden;padding:0 6px}
-.act-next svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.act-next{display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:.86rem;cursor:pointer;font-family:var(--font);min-width:0;overflow:hidden;padding:0 8px}
+.act-next svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
+.act-next .an-ic{flex:0 0 auto;display:flex;align-items:center}
+/* the label is the only part allowed to shrink/clip — the Safari-safe
+   truncation pattern (min-width:0 on the flex item + ellipsis). */
+.act-next .an-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .act-next:active{transform:scale(.97)}
 /* in-game confetti */
 #gconfetti{position:fixed;inset:0;pointer-events:none;z-index:400;overflow:hidden;display:none}
@@ -1071,7 +1075,7 @@ function renderGame(){
       <button class="abt${rec?' active':''}" onclick="toggleVoice()"><span class="abt-icon">${rec?GIC.stop:GIC.mic}</span><span class="abt-lbl">${rec?'إيقاف':'صوتي'}</span></button>
       <button class="abt" onclick="openHistory()"><span class="abt-icon">${GIC.hist}</span><span class="abt-lbl">السجل</span></button>
     </div>
-    <button class="act-next" onclick="openEndModal()">${GIC.next}<span>الجولة التالية</span></button>`;
+    <button class="act-next" onclick="openEndModal()"><span class="an-ic">${GIC.next}</span><span class="an-tx">الجولة التالية</span></button>`;
 }
 
 function updateLeaderStrip(started, winners, lds){
