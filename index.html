@@ -127,11 +127,17 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 
 /* ══ GAME ══ */
 #game{z-index:1}
-.game-top{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;grid-row:1}
-.game-bottom{flex:0 0 auto;display:flex;flex-direction:column;grid-row:3}
+/* Use an explicit grid so the top (felt/cards) gets a DEFINITE 1fr height.
+   A plain nested flex:1 chain leaves the felt un-grown on iOS Safari (the
+   grandparent's flex-derived height is treated as indefinite), which showed
+   up as shrunken cards + a big empty gap on real iPhones. */
+#game.active{display:grid;grid-template-rows:1fr auto;grid-template-columns:100%}
+.game-top{min-height:0;display:flex;flex-direction:column;grid-row:1;overflow:hidden}
+.game-bottom{display:flex;flex-direction:column;grid-row:2;min-height:0}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:11px 16px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
 .round-pill{background:var(--primary);border:none;color:#fff;padding:5px 14px;border-radius:9px;font-size:.78rem;font-weight:800}
-.hdr-mid{font-size:.82rem;font-weight:900;text-align:center;color:var(--primary);line-height:1.2;flex:1;padding:0 6px}
+.hdr-mid{font-size:.72rem;font-weight:900;text-align:center;color:var(--primary);line-height:1.18;flex:1 1 auto;min-width:0;padding:0 6px;overflow:hidden}
+.round-pill,.hdr-left{flex:0 0 auto}
 .hdr-left{display:flex;gap:8px;align-items:center}
 .theme-ico{width:38px;height:38px;border-radius:10px;background:var(--s1);border:1.5px solid var(--border);color:var(--text);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .theme-ico:active{transform:scale(.9)}
@@ -223,9 +229,10 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 @keyframes rip{to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
 /* action bar (icons + wide next-round) */
 .actions{align-items:stretch}
-.act-icons{display:flex;gap:7px;flex:0 1 auto}
-.act-icons .abt{flex:0 0 46px;flex-direction:column;gap:3px;padding:7px 4px}
-.act-next{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:.92rem;cursor:pointer;font-family:var(--font);min-width:0}
+.act-icons{display:flex;gap:7px;flex:0 0 auto}
+.act-icons .abt{flex:0 0 44px;flex-direction:column;gap:3px;padding:7px 3px}
+.act-icons .abt .abt-lbl{font-size:.58rem}
+.act-next{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:.86rem;cursor:pointer;font-family:var(--font);min-width:0;white-space:nowrap;overflow:hidden;padding:0 6px}
 .act-next svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .act-next:active{transform:scale(.97)}
 /* in-game confetti */
@@ -360,7 +367,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 #game{transition:top .34s cubic-bezier(.4,0,.2,1), bottom .34s cubic-bezier(.4,0,.2,1)}
 .theme-ico.on-split{background:var(--primary);color:#fff;border-color:var(--primary)}
 /* half-fold mode always uses the full width (no tablet centering) */
-#game.flex-split{left:0!important;right:0!important;transform:none!important;max-width:none!important}
+#game.flex-split{display:block!important;left:0!important;right:0!important;transform:none!important;max-width:none!important}
 /* half-fold split: the felt/cards (score view) fill the TOP segment, and the
    leader + number rail + actions (scoring) fill the BOTTOM segment, with a small
    empty band left on the crease so nothing sits on the fold. Scoring stays open. */
