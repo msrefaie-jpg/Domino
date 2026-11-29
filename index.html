@@ -222,7 +222,10 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 
 /* NOTE: .screen is already inset by var(--sab); do NOT add it again here or
    the home-indicator area gets reserved twice (big empty gap under the bar). */
-.actions{display:flex;gap:8px;padding:4px 14px 8px;flex-shrink:0}
+/* GRID (not flex) so the wide "الجولة التالية" button and the icon group sit
+   in separate tracks that can never overlap, whatever the font width.
+   RTL: track 1 (auto) = icons on the right, track 2 (1fr) = next on the left. */
+.actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:4px 14px 8px;flex-shrink:0}
 .abt{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:8px 6px;background:var(--s1);border:1.5px solid var(--border);border-radius:11px;cursor:pointer;min-width:0;color:var(--text)}
 .abt:active{transform:scale(.94)}
 .abt:disabled{opacity:.4;pointer-events:none}
@@ -265,6 +268,8 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 @keyframes rip{to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
 /* action bar (icons + wide next-round) */
 .actions{align-items:stretch}
+.actions>.act-icons{grid-column:1}
+.actions>.act-next{grid-column:2}
 .act-icons{display:flex;gap:7px;flex:0 0 auto}
 .act-icons .abt{flex:0 0 44px;flex-direction:column;gap:3px;padding:7px 3px}
 .act-icons .abt .abt-lbl{font-size:.58rem}
