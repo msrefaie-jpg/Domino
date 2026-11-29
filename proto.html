@@ -42,7 +42,7 @@ svg{display:block}
   background:color-mix(in srgb,var(--selc,var(--gold)) 13%,var(--s1));
   box-shadow:0 0 0 4px color-mix(in srgb,var(--selc,var(--gold)) 28%,transparent),0 10px 22px -6px color-mix(in srgb,var(--selc,var(--gold)) 45%,transparent);
   transform:scale(1.02);z-index:5}
-.selbadge{display:inline-flex;align-items:center;gap:3px;background:var(--selc);color:#fff;font-size:.6rem;font-weight:800;padding:2px 8px;border-radius:20px;margin-left:5px}
+.selmark{font-size:1.05rem;line-height:1;flex-shrink:0}
 .pcard.king{outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent),0 0 24px 2px color-mix(in srgb,var(--gold) 40%,transparent)}
 .ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:4px;margin-bottom:2px;border-bottom:2px solid var(--s2)}
 .pname{font-weight:800;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -184,7 +184,7 @@ function render(){
       ? p.roundEntries.map((v,idx)=>`<span class="chip" onclick="event.stopPropagation();delEntry(${p.id},${idx})">+${v}<span class="x">✕</span></span>`).join('')
       : '<span class="chip" style="border-style:dashed;opacity:.5;color:var(--muted)">—</span>';
     return `<div class="${cls.join(' ')}" data-id="${p.id}" style="--selc:${p.color}" onclick="selectCard(${p.id})">${crown}
-      <div class="ptop"><span class="pname" style="color:${p.color}">${p.name}</span>${p.id===selId?`<span class="selbadge" style="--selc:${p.color}">✍️ تسجيل</span>`:''}<span class="pdot" style="background:${p.color}"></span></div>
+      <div class="ptop"><span class="pname" style="color:${p.color}">${p.name}</span>${p.id===selId?'<span class="selmark">✍️</span>':`<span class="pdot" style="background:${p.color}"></span>`}</div>
       <div class="pscore" id="sc${p.id}">${p.score}</div>
       <div class="chips">${chips}</div>
       <div><div class="prog"><i style="width:${pct}%;background:${p.color}"></i></div><div class="ptgt">${tgt}</div></div></div>`;
