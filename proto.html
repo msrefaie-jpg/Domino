@@ -123,7 +123,7 @@ button{font-family:var(--font);cursor:pointer}
   <div class="selbar" id="selbar" style="display:none"></div>
   <div class="lead" id="lead">
     <span class="lc" id="lc">⏳</span>
-    <div class="lmid"><div class="ll" id="ll">المتصدّر</div><div class="ln" id="ln">—</div></div>
+    <div class="lmid"><div class="ln" id="ln">—</div><div class="ll" id="ll"></div></div>
     <div class="lp" id="lp"></div>
   </div>
   <div class="rail" id="rail" style="display:none"></div>
@@ -154,16 +154,20 @@ function setMode(m){ mode=m; activeId=null; selId=null;
 function updateLeader(){
   const started=players.some(p=>p.score>0), lds=leaders(), top=topScore();
   const lead=document.getElementById('lead'), winners=players.filter(p=>p.score>=TARGET);
-  const set=(c,l,n,pts,col)=>{document.getElementById('lc').textContent=c;document.getElementById('ll').textContent=l;
-    document.getElementById('ln').textContent=n;document.getElementById('ln').style.color=col||'var(--text)';
-    document.getElementById('lp').textContent=pts;document.getElementById('lp').style.color=col||'var(--text)';};
-  if(!started){lead.classList.remove('king');set('⏳','لسه العشرة على الطرابيزة','ما في كنج دلوقتي','');}
-  else if(winners.length){lead.classList.add('king');
-    if(lds.length>1) set('👑','تعادل في الصدارة · كنج مشترك',lds.map(p=>p.name).join(' و '),top,'var(--gold)');
-    else set('👑','الكنج ؛ امسكوا الرهوان',lds[0].name,top,lds[0].color);}
-  else{lead.classList.remove('king');
-    if(lds.length>1) set('🤝','تعادل في الصدارة',lds.map(p=>p.name).join(' و '),top);
-    else set('⭐','المتصدّر (مؤقت)',lds[0].name,top,lds[0].color);}
+  const set=(ic,big,small,pts,king)=>{
+    document.getElementById('lc').textContent=ic;
+    document.getElementById('ln').innerHTML=big;
+    document.getElementById('ll').innerHTML=small||'';
+    document.getElementById('lp').textContent=pts;
+    document.getElementById('lp').style.color=king?'var(--gold)':'var(--text)';
+    lead.classList.toggle('king',!!king);
+  };
+  const nm=p=>`<span style="color:${p.color}">${p.name}</span>`;
+  if(!started){ set('⏳','لسه العشرة على الطرابيزة · ما في كنج دلوقتي','',''); }
+  else if(winners.length && lds.length===1){ set('👑','الكنج ؛ امسكوا الرهوان', nm(lds[0]), top, true); }
+  else if(winners.length){ set('🔥','العشرة على صفيح ساخن', lds.map(nm).join(' و ')+' · جولة حسم للصدارة', top, false); }
+  else if(lds.length>1){ set('🔥','العشرة على صفيح ساخن', lds.map(nm).join(' و '), top, false); }
+  else { set('⭐','الحقوا '+nm(lds[0])+' تصدّر','نبدأ الديرتي', top, false); }
 }
 function cardInner(p,withCadd){
   const pct=Math.min(100,Math.round(p.score/TARGET*100)), remain=Math.max(0,TARGET-p.score);
@@ -177,7 +181,14 @@ function cardInner(p,withCadd){
   if(withCadd){
     h+=`<div class="cadd">${[1,2,3,4,5,6].map(n=>`<button class="cbtn" onclick="event.stopPropagation();addPoints(${p.id},${n},this)">+${n}</button>`).join('')}</div>`;
   }else{
-    h+=`<div class="prog"><i style="width:${pct}%;background:${p.color}"></i></div><div class="ptgt">${remain>0?('باقي '+remain+' للكنج 👑'):'بلغ الحد! 👑'}</div>`;
+    let tgt;
+    if(p.score>=TARGET){
+      const tops=leaders();
+      if(tops.length===1 && tops[0].id===p.id) tgt='👑 الكنج';
+      else if(tops.some(t=>t.id===p.id)) tgt='🔥 جولة حسم';
+      else tgt='عدّى ٥١';
+    } else tgt='فاضل '+remain+' للكنج 👑';
+    h+=`<div class="prog"><i style="width:${pct}%;background:${p.color}"></i></div><div class="ptgt">${tgt}</div>`;
   }
   return h;
 }
@@ -229,7 +240,16 @@ function addPoints(id,n,btn){
   try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
   render(); floatPop(id,n);
   const sc=document.getElementById('sc'+id); if(sc){sc.classList.add('bump');setTimeout(()=>sc&&sc.classList.remove('bump'),420);}
-  if(p.score>=TARGET) king(id);
+  checkTop();
+}
+function checkTop(){
+  const winners=players.filter(p=>p.score>=TARGET); if(!winners.length) return;
+  const lds=leaders();
+  if(lds.length===1 && lds[0].score>=TARGET){
+    if(!celebrated){celebrated=true;confetti();try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}toast(lds[0].name+' كنج! 👑');}
+  }else if(lds.length>1 && lds[0].score>=TARGET){
+    celebrated=false; toast('تعادل في الصدارة — جولة حسم!');
+  }
 }
 function floatPop(id,n){
   const card=document.querySelector(`.pcard[data-id="${id}"]`); if(!card)return;
@@ -237,14 +257,12 @@ function floatPop(id,n){
   el.style.left='50%';el.style.top='34%';el.style.transform='translateX(-50%)';
   card.appendChild(el);setTimeout(()=>el.remove(),1000);
 }
-function delEntry(id,idx){const p=players[id];const v=p.roundEntries[idx];p.roundEntries.splice(idx,1);p.score-=v;
+function delEntry(id,idx){const p=players[id];const v=p.roundEntries[idx];p.roundEntries.splice(idx,1);p.score-=v;celebrated=false;
   for(let i=undoStack.length-1;i>=0;i--){if(undoStack[i].id===id){undoStack.splice(i,1);break;}}
   toast('تراجع: '+p.name+' −'+v);render();}
-function undoLast(){const last=undoStack.pop();if(!last)return;const p=players[last.id];const v=p.roundEntries.pop()||0;p.score-=v;toast('تراجع: '+p.name+' −'+v);render();}
+function undoLast(){const last=undoStack.pop();if(!last)return;const p=players[last.id];const v=p.roundEntries.pop()||0;p.score-=v;celebrated=false;toast('تراجع: '+p.name+' −'+v);render();}
 function nextRound(){players.forEach(p=>p.roundEntries=[]);round++;activeId=null;selId=null;undoStack=[];celebrated=false;
   document.getElementById('cap').textContent=CAPS[round%CAPS.length];render();toast('بدأت الجولة '+round);}
-function king(id){if(celebrated)return;celebrated=true;confetti();try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}
-  const lds=leaders();toast(lds.length>1?'تعادل في الصدارة! 👑':(players[id].name+' كنج! 👑'));}
 function confetti(){const box=document.getElementById('confetti');const cols=['#E9B949','#1A7A4A','#A63D40','#2C6E8F','#FBF8F2','#E07070','#B4791F'];
   for(let i=0;i<70;i++){const d=document.createElement('div');d.className='cfp';d.style.background=cols[i%cols.length];
   d.style.left=Math.random()*100+'%';d.style.animationDuration=(1.6+Math.random()*1.4)+'s';d.style.animationDelay=(Math.random()*.3)+'s';
