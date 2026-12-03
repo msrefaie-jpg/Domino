@@ -248,9 +248,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 @keyframes crownB{0%,100%{transform:translateX(-50%) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) translateY(-5px) rotate(4deg)}}
 .pcard-score.bump{animation:scbump .42s cubic-bezier(.34,1.6,.5,1)}
 @keyframes scbump{0%{transform:scale(1)}40%{transform:scale(1.26)}100%{transform:scale(1)}}
-.pcard-entries .chip{cursor:pointer;animation:chipIn .3s cubic-bezier(.34,1.5,.5,1)}
-.pcard-entries .chip.armed{background:var(--danger);border-color:var(--danger);color:#fff;animation:none}
-.pcard-entries .chip .cx{color:var(--danger);margin-right:3px;font-weight:900;font-size:.9em}
+.pcard-entries .chip{animation:chipIn .3s cubic-bezier(.34,1.5,.5,1)}
 @keyframes chipIn{0%{transform:scale(0) translateY(6px);opacity:0}100%{transform:scale(1);opacity:1}}
 .fx-pop{position:absolute;font-weight:900;font-size:1.5rem;pointer-events:none;z-index:50;text-shadow:0 2px 8px rgba(0,0,0,.25);animation:floatUp 1s ease-out forwards}
 @keyframes floatUp{0%{transform:translateX(-50%) translateY(0) scale(.6);opacity:0}20%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1.1)}100%{transform:translateX(-50%) translateY(-54px) scale(1);opacity:0}}
@@ -1031,7 +1029,7 @@ function renderGame(){
   document.getElementById('roundPill').textContent  = `جولة ${ea(round)}`;
   const _fc=document.getElementById('feltCap'); if(_fc && !_fc.textContent) _fc.textContent='🎯 '+pickJoke();
 
-  // ── cards (original seat order) with selection + king + deletable chips ──
+  // ── cards (original seat order) with selection + king + round chips ──
   const grid = document.getElementById('cardsGrid');
   grid.innerHTML = players.map(p => {
     const isKing  = started && winners.length && lds.includes(p);
@@ -1044,9 +1042,7 @@ function renderGame(){
           : (lds.some(x=>x.id===p.id) ? '🔥 جولة حسم' : 'عدّى ٥١');
     } else tgt = 'باقيلك ' + ea(remain) + ' بونط';
     const chips = (p.roundEntries && p.roundEntries.length)
-      ? p.roundEntries.map((v,idx)=>(armedChip && armedChip.id===p.id && armedChip.idx===idx)
-          ? `<span class="chip armed" onclick="event.stopPropagation();chipTap(${p.id},${idx})">حذف +${v}؟</span>`
-          : `<span class="chip" style="color:${p.color};border-color:${p.color}66" onclick="event.stopPropagation();chipTap(${p.id},${idx})">+${v}<span class="cx">✕</span></span>`).join('')
+      ? p.roundEntries.map(v=>`<span class="chip" style="color:${p.color};border-color:${p.color}66">+${v}</span>`).join('')
       : `<span class="chip-empty">— هذه الجولة</span>`;
     const cls = 'pcard' + (isKing?' king':'') + (isSel?' sel':'');
     const mark = isSel ? '<span class="selmark">✍️</span>' : `<span class="pcard-dot" style="background:${p.color}"></span>`;
@@ -1106,12 +1102,11 @@ function updateLeaderStrip(started, winners, lds){
 // ═══════════════════════════
 // CONCEPT B — select + rail scoring
 // ═══════════════════════════
-function selectCard(id){ disarmChip(); selId = id; renderGame(); }
-function clearSel(){ disarmChip(); selId = null; renderGame(); }
+function selectCard(id){ selId = id; renderGame(); }
+function clearSel(){ selId = null; renderGame(); }
 
 function addPoints(id, n, btn){
   if(id===null || !players[id]) return;
-  disarmChip();
   const p = players[id];
   p.score    += n;
   p.roundAdd += n;
@@ -1137,34 +1132,6 @@ function floatPop(id, n){
   el.style.left='50%'; el.style.top='30%';
   card.appendChild(el);
   setTimeout(()=>el.remove(), 1000);
-}
-
-// Deleting an entry takes two taps so a stray touch on a chip can't remove points:
-// the first tap selects the card (if needed) and arms the chip, the second confirms.
-let armedChip = null, armedTO = null;
-function disarmChip(){ clearTimeout(armedTO); armedChip = null; }
-function chipTap(id, idx){
-  if(armedChip && armedChip.id===id && armedChip.idx===idx){ disarmChip(); delEntry(id, idx); return; }
-  disarmChip();
-  if(selId !== id){ selId = id; renderGame(); return; }   // stray tap on another card's chip = just select it
-  armedChip = {id, idx};
-  armedTO = setTimeout(()=>{ armedChip = null; renderGame(); }, 2500);
-  renderGame();
-}
-function delEntry(id, idx){
-  const p = players[id];
-  if(!p || !p.roundEntries || idx<0 || idx>=p.roundEntries.length) return;
-  const v = p.roundEntries[idx];
-  p.roundEntries.splice(idx,1);
-  p.score    = Math.max(0, p.score - v);
-  p.roundAdd = Math.max(0, p.roundAdd - v);
-  // drop one matching undo entry
-  for(let i=undoStack.length-1;i>=0;i--){ if(undoStack[i].pid===id && undoStack[i].n===v){ undoStack.splice(i,1); break; } }
-  celebrated = false;
-  flash(id,'red');
-  renderGame();
-  saveState();
-  notif(`↩️ تراجع: ${p.name} −${v}`,'i');
 }
 
 function checkTop(){
